@@ -2,13 +2,17 @@
 
 import { memo, useEffect, useState } from "react";
 
+// Icons
 import { MdOutlineLightMode, MdOutlineNightlight } from "react-icons/md";
 
 // Utils
 import { getStoredTheme } from "@/utils";
 
 // Constants
-import { Theme, THEME_STORAGE_KEY } from "@/constants";
+import { Sizes, Theme, THEME_STORAGE_KEY, Variants } from "@/constants";
+
+// Components
+import Button from "../Button";
 
 const ThemeToggle = () => {
   const [theme, setTheme] = useState<Theme>(Theme.Light);
@@ -58,16 +62,23 @@ const ThemeToggle = () => {
   };
 
   return (
-    <button
+    <Button
+      iconOnly
       type="button"
-      aria-label={`Switch to ${theme === Theme.Dark ? Theme.Light : Theme.Dark} mode`}
+      aria-label={theme === Theme.Dark ? Theme.Dark : Theme.Light}
+      title={theme === Theme.Dark ? Theme.Dark : Theme.Light}
       aria-pressed={theme === Theme.Dark}
-      title={`Switch to ${theme === Theme.Dark ? Theme.Light : Theme.Dark} mode`}
+      variants={Variants.Surface}
+      sizes={Sizes.Small}
+      leftIcon={
+        theme === Theme.Dark ? (
+          <MdOutlineNightlight className="h-4 w-4 text-primary" />
+        ) : (
+          <MdOutlineLightMode className="h-4 w-4 text-primary" />
+        )
+      }
       onClick={handleToggleTheme}
-      className={`inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors duration-200 hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:outline-none`}
-    >
-      {theme === Theme.Dark ? <MdOutlineNightlight /> : <MdOutlineLightMode />}
-    </button>
+    />
   );
 };
 

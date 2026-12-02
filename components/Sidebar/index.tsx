@@ -1,18 +1,12 @@
 "use client";
 
 import { memo, useEffect, useState } from "react";
-import type { LinkProps } from "next/link";
 import { MdMenu } from "react-icons/md";
 
 // Components
 import { MobileNavigation } from "@/components";
 
-interface ISidebarProps {
-  loginHref: LinkProps["href"];
-  trialHref: LinkProps["href"];
-}
-
-const Sidebar = ({ loginHref, trialHref }: ISidebarProps) => {
+const Sidebar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleClose = () => setIsOpen(false);
@@ -39,20 +33,20 @@ const Sidebar = ({ loginHref, trialHref }: ISidebarProps) => {
   }, [isOpen]);
 
   return (
-    <div className="md:hidden">
-      {/* Open sidebar */}
+    <div className="lg:hidden">
+      {/* Open Sidebar */}
       <button
         type="button"
         aria-label="Open navigation"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
-        className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+        className="inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
       >
         <MdMenu aria-hidden="true" className="size-5" />
       </button>
 
-      {/* Sidebar overlay */}
+      {/* Sidebar Overlay */}
       <div
         aria-hidden={!isOpen}
         className={`fixed inset-0 z-50 transition-[visibility] duration-200 ${
@@ -70,7 +64,7 @@ const Sidebar = ({ loginHref, trialHref }: ISidebarProps) => {
           }`}
         />
 
-        {/* Sidebar panel */}
+        {/* Sidebar Panel */}
         <aside
           role="dialog"
           aria-modal="true"
@@ -79,7 +73,7 @@ const Sidebar = ({ loginHref, trialHref }: ISidebarProps) => {
             isOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <MobileNavigation onClose={handleClose} loginHref={loginHref} trialHref={trialHref} />
+          <MobileNavigation onClose={handleClose} />
         </aside>
       </div>
     </div>

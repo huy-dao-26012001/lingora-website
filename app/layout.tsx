@@ -9,7 +9,7 @@ import { inter, themeInitScript } from "@/utils";
 import "./globals.css";
 
 // UI
-import Header from "@/ui/header";
+import Header from "@/ui/Header";
 
 export const metadata: Metadata = {
   title: "Create Next App",
