@@ -1,7 +1,7 @@
 import { memo } from "react";
 
 // Components
-import { Logo, Navbar, ThemeToggle } from "@/components";
+import { LanguageSelector, Logo, Navbar, ThemeToggle } from "@/components";
 
 // Constants
 import { NAVIGATION_ITEMS } from "@/constants";
@@ -12,6 +12,7 @@ const Header = () => {
       <Logo />
       <Navbar items={NAVIGATION_ITEMS} orientation="horizontal" />
       <ThemeToggle />
+      <LanguageSelector />
     </header>
   );
 };
