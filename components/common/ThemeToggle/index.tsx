@@ -13,8 +13,13 @@ import { Sizes, Theme, THEME_STORAGE_KEY, Variants } from "@/constants";
 
 // Components
 import Button from "../Button";
+import type { SiteMessages } from "@/i18n/messages";
 
-const ThemeToggle = () => {
+interface IThemeToggleProps {
+  messages: SiteMessages["theme"];
+}
+
+const ThemeToggle = ({ messages }: IThemeToggleProps) => {
   const [theme, setTheme] = useState<Theme>(Theme.Light);
 
   useEffect(() => {
@@ -65,8 +70,8 @@ const ThemeToggle = () => {
     <Button
       iconOnly
       type="button"
-      aria-label={theme === Theme.Dark ? Theme.Dark : Theme.Light}
-      title={theme === Theme.Dark ? Theme.Dark : Theme.Light}
+      aria-label={theme === Theme.Dark ? messages.switchToLight : messages.switchToDark}
+      title={theme === Theme.Dark ? messages.switchToLight : messages.switchToDark}
       aria-pressed={theme === Theme.Dark}
       variants={Variants.Surface}
       sizes={Sizes.Small}

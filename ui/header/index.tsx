@@ -1,57 +1,75 @@
 "use client";
 
 import { memo } from "react";
+import Link from "next/link";
 
 // Components
 import { Button, LanguageSelector, Logo, Navbar, Sidebar, ThemeToggle } from "@/components";
+import type { Locale } from "@/i18n/config";
+import type { SiteMessages } from "@/i18n/messages";
 
 // Constants
-import { NAVIGATION_ITEMS, Variants } from "@/constants";
+import { Variants } from "@/constants";
 
-const Header = () => {
-  const handleReloadPage = () => {
-    window.location.reload();
-  };
+// Overlays
+import { useOverlay } from "@/ui/overlays/OverlayContext";
+
+interface IHeaderProps {
+  locale: Locale;
+  messages: SiteMessages;
+}
+
+const Header = ({ locale, messages }: IHeaderProps) => {
+  const { openOverlay } = useOverlay();
+
   const handleLogin = () => {
-    // TODO: Update later
+    openOverlay({ type: "login" });
   };
 
   const handleBookTrial = () => {
-    // TODO: Update later
+    openOverlay({ type: "booking" });
   };
 
   return (
-    <header className="w-full border-b border-divider bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full border-b border-divider bg-background/95 backdrop-blur-xs">
+      <div className="mx-auto flex h-20 w-full max-w-360 items-center justify-between gap-4 px-6 md:px-8 xl:h-22 xl:px-20">
         {/* Logo */}
-        <div className="shrink-0 cursor-pointer" onClick={handleReloadPage}>
+        <Link
+          href={`/${locale}`}
+          aria-label={messages.navigation.homeLinkLabel}
+          className="shrink-0 rounded-8 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+        >
           <Logo />
-        </div>
+        </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden flex-1 justify-center lg:flex">
           <Navbar
-            ariaLabel="Main navigation"
-            items={NAVIGATION_ITEMS}
+            ariaLabel={messages.navigation.mainLabel}
+            items={messages.navigation.items}
             orientation="horizontal"
             className="items-center gap-1"
-            itemClassName="px-2 py-2 text-xs"
+            itemClassName="px-2.5 py-2 text-xs"
           />
         </div>
 
         {/* Desktop Actions */}
         <div className="hidden shrink-0 items-center gap-3 lg:flex">
-          <LanguageSelector />
-          <ThemeToggle />
-          <Button variants={Variants.Surface} label="Login" onClick={handleLogin} />
-          <Button label="Book a Free Trial" onClick={handleBookTrial} />
+          <LanguageSelector locale={locale} messages={messages.languageSelector} />
+          <ThemeToggle messages={messages.theme} />
+          <Button
+            variants={Variants.Surface}
+            label={messages.actions.login}
+            onClick={handleLogin}
+          />
+          <Button label={messages.actions.bookTrial} onClick={handleBookTrial} />
         </div>
 
         {/* Tablet / Mobile Actions */}
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
-          <LanguageSelector />
-          <ThemeToggle />
-          <Sidebar />
+          <LanguageSelector locale={locale} messages={messages.languageSelector} />
+          <ThemeToggle messages={messages.theme} />
+          <Sidebar messages={messages} />
         </div>
       </div>
     </header>
