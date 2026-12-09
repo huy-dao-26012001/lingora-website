@@ -1,19 +1,13 @@
 import { memo } from "react";
 
 // Components
-import Heading from "../Heading";
 import { BrandIcon } from "@/components/common/icons";
 
-// Constants
-import { HeadingElement, HeadingSizes } from "@/constants/components";
-
 const Logo = () => (
-  <Heading as={HeadingElement.Heading1} size={HeadingSizes.Heading4}>
-    <span className="flex items-center gap-2">
-      <BrandIcon />
-      Lingora
-    </span>
-  </Heading>
+  <span className="inline-flex items-center gap-2 font-heading text-heading-4 font-semibold text-foreground">
+    <BrandIcon />
+    <span>Lingora</span>
+  </span>
 );
 
 export default memo(Logo);

@@ -1,13 +1,21 @@
 "use client";
 
 import { memo, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { MdMenu } from "react-icons/md";
 
 // Components
-import { MobileNavigation } from "@/components";
+import { Button, MobileNavigation } from "@/components";
+import type { SiteMessages } from "@/i18n/messages";
+import { Sizes, Variants } from "@/constants";
 
-const Sidebar = () => {
+interface ISidebarProps {
+  messages: SiteMessages;
+}
+
+const Sidebar = ({ messages }: ISidebarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
 
   const handleClose = () => setIsOpen(false);
 
@@ -35,47 +43,56 @@ const Sidebar = () => {
   return (
     <div className="lg:hidden">
       {/* Open Sidebar */}
-      <button
+      <Button
         type="button"
-        aria-label="Open navigation"
+        aria-label={messages.mobileNavigation.open}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen(true)}
-        className="inline-flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
-      >
-        <MdMenu aria-hidden="true" className="size-5" />
-      </button>
+        variants={Variants.Surface}
+        sizes={Sizes.Small}
+        customClassName="!size-10 !rounded-full !p-0"
+        iconOnly
+        leftIcon={<MdMenu aria-hidden="true" className="size-5" />}
+        onClick={() => {
+          setHasOpened(true);
+          setIsOpen(true);
+        }}
+      />
 
-      {/* Sidebar Overlay */}
-      <div
-        aria-hidden={!isOpen}
-        className={`fixed inset-0 z-50 transition-[visibility] duration-200 ${
-          isOpen ? "visible" : "invisible"
-        }`}
-      >
-        {/* Backdrop */}
-        <button
-          type="button"
-          tabIndex={isOpen ? 0 : -1}
-          aria-label="Close navigation overlay"
-          onClick={handleClose}
-          className={`absolute inset-0 size-full bg-black/40 transition-opacity duration-200 ${
-            isOpen ? "opacity-100" : "opacity-0"
-          }`}
-        />
+      {hasOpened &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            aria-hidden={!isOpen}
+            className={`fixed inset-0 z-50 transition-[visibility] duration-200 ${
+              isOpen ? "visible" : "invisible"
+            }`}
+          >
+            {/* Backdrop */}
+            <button
+              type="button"
+              tabIndex={isOpen ? 0 : -1}
+              aria-label={messages.mobileNavigation.closeOverlay}
+              onClick={handleClose}
+              className={`absolute inset-0 size-full bg-black/40 transition-opacity duration-200 ${
+                isOpen ? "opacity-100" : "opacity-0"
+              }`}
+            />
 
-        {/* Sidebar Panel */}
-        <aside
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation menu"
-          className={`absolute inset-y-0 left-0 w-full max-w-sm overflow-y-auto shadow-xl transition-transform duration-200 ease-out ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          <MobileNavigation onClose={handleClose} />
-        </aside>
-      </div>
+            {/* Sidebar Panel */}
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={messages.navigation.mobileMenuLabel}
+              className={`no-scrollbar absolute inset-y-0 left-0 w-full max-w-1/2 overflow-auto shadow-xl transition-transform duration-200 ease-out ${
+                isOpen ? "translate-x-0" : "-translate-x-full"
+              }`}
+            >
+              <MobileNavigation onClose={handleClose} messages={messages} />
+            </aside>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

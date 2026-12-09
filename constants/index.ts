@@ -1,4 +1,4 @@
-export { NAVIGATION_PATHS, NAVIGATION_ITEMS } from "./navigation";
+export { NAVIGATION_PATHS } from "./navigation";
 export {
   Variants,
   Sizes,
@@ -9,3 +9,4 @@ export {
 } from "./components";
 
 export { Theme, THEME_STORAGE_KEY } from "./theme";
+export * from "./landing";

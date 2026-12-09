@@ -1,13 +1,16 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { MdCheck, MdKeyboardArrowDown } from "react-icons/md";
-
-export type Locale = "en" | "vi";
+import { Button } from "@/components/common";
+import { Sizes, Variants } from "@/constants";
+import type { Locale } from "@/i18n/config";
+import type { SiteMessages } from "@/i18n/messages";
 
 interface ILanguageSelectorProps {
-  locale?: Locale;
-  onLocaleChange?: (locale: Locale) => void;
+  locale: Locale;
+  messages: SiteMessages["languageSelector"];
 }
 
 const LANGUAGES: { value: Locale; label: string }[] = [
@@ -15,7 +18,8 @@ const LANGUAGES: { value: Locale; label: string }[] = [
   { value: "vi", label: "Tiếng Việt" },
 ];
 
-const LanguageSelector = ({ locale = "en", onLocaleChange }: ILanguageSelectorProps) => {
+const LanguageSelector = ({ locale, messages }: ILanguageSelectorProps) => {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -42,65 +46,76 @@ const LanguageSelector = ({ locale = "en", onLocaleChange }: ILanguageSelectorPr
   }, []);
 
   const handleSelect = (nextLocale: Locale) => {
-    onLocaleChange?.(nextLocale);
     setIsOpen(false);
+
+    if (nextLocale === locale) return;
+
+    const localizedPath = window.location.pathname.replace(
+      /^\/(?:en|vi)(?=\/|$)/,
+      `/${nextLocale}`
+    );
+    router.push(`${localizedPath}${window.location.search}${window.location.hash}`);
   };
 
   return (
     <div ref={containerRef} className="relative inline-flex flex-col">
-      <button
+      <Button
         type="button"
-        aria-label="Select language"
+        aria-label={messages.selectLanguage}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        variants={Variants.Tertiary}
+        sizes={Sizes.Small}
+        customClassName="!h-8 !gap-0.5 !self-start !rounded-md !px-2 !text-xs !font-semibold"
+        rightIcon={
+          <MdKeyboardArrowDown
+            aria-hidden="true"
+            className={`size-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          />
+        }
         onClick={() => setIsOpen((previous) => !previous)}
-        className="inline-flex h-8 items-center gap-0.5 self-start rounded-md px-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-elevated focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
       >
         {locale.toUpperCase()}
-        <MdKeyboardArrowDown
-          aria-hidden="true"
-          className={`size-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-        />
-      </button>
+      </Button>
 
       {isOpen && (
         <div
-          className="absolute top-full left-0 z-50 mt-1.5 w-56 rounded-xl border border-divider bg-surface p-3 shadow-lg"
+          className="absolute top-full left-0 z-50 mt-1.5 w-40 rounded-xl border border-divider bg-surface p-3 shadow-lg lg:w-56"
           role="group"
-          aria-label="Language options"
+          aria-label={messages.groupLabel}
         >
-          <p className="mb-2 px-0.5 text-xs text-text-muted">Language options</p>
+          <p className="mb-2 px-0.5 text-xs text-text-muted">{messages.optionsHeading}</p>
 
-          <div role="listbox" aria-label="Available languages">
+          <div role="listbox" aria-label={messages.availableLanguages}>
             {LANGUAGES.map((language) => {
               const isSelected = locale === language.value;
 
               return (
-                <button
+                <Button
                   key={language.value}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
-                  onClick={() => handleSelect(language.value)}
-                  className={`flex min-h-10 w-full items-center gap-2 rounded-sm px-2.5 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none ${
-                    isSelected
-                      ? "bg-accent text-foreground"
-                      : "text-foreground hover:bg-surface-elevated"
+                  variants={Variants.Tertiary}
+                  sizes={Sizes.Small}
+                  leftIcon={
+                    <MdCheck
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 ${isSelected ? "visible" : "invisible"}`}
+                    />
+                  }
+                  customClassName={`!h-auto !min-h-10 !w-full !justify-start !rounded-sm !px-2.5 !py-2 !text-left !text-sm !whitespace-normal ${
+                    isSelected ? "!bg-accent" : "hover:!bg-surface-elevated"
                   }`}
+                  onClick={() => handleSelect(language.value)}
                 >
-                  <MdCheck
-                    aria-hidden="true"
-                    className={`size-4 shrink-0 ${isSelected ? "visible" : "invisible"}`}
-                  />
                   <span>{language.label}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
 
-          <p className="mt-2 px-0.5 text-xs leading-relaxed text-text-muted">
-            Language preview. Copy remains in English.
-          </p>
+          <p className="mt-2 px-0.5 text-xs leading-relaxed text-text-muted">{messages.preview}</p>
         </div>
       )}
     </div>

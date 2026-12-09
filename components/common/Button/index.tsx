@@ -17,20 +17,23 @@ interface IButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   label?: string;
+  children?: ReactNode;
   customClassName?: string;
-  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 const Button = ({
   type = "button",
   variants = Variants.Primary,
   sizes = Sizes.Medium,
+  disabled = false,
   isDisabled = false,
   isLoading = false,
   leftIcon,
   rightIcon,
   iconOnly = false,
   label = "",
+  children,
   customClassName = "",
   onClick,
   ...props
@@ -59,7 +62,7 @@ const Button = ({
       {...props}
       type={type}
       className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-12 font-sans font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${btnClassName}`}
-      disabled={isDisabled || isLoading}
+      disabled={disabled || isDisabled || isLoading}
       aria-busy={isLoading || undefined}
       onClick={onClick}
     >
@@ -69,7 +72,7 @@ const Button = ({
         leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>
       )}
 
-      {!iconOnly && label}
+      {!iconOnly && (children ?? label)}
 
       {!isLoading && rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
     </button>
